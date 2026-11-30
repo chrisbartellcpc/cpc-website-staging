@@ -304,6 +304,14 @@ Fix this page
 <button type="button" onClick="{{repoint}}" style="align-self:flex-start;font-family:inherit;font-size:13px;font-weight:700;color:#003366;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">{{repointLabel}}</button>
 </div>
 
+<sc-if value="{{liveForm}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;color:#515354;line-height:1.45">Tell us what to change below. Tip: paste these details into your message so we find the spot fast.</span>
+<div style="display:flex;gap:8px;align-items:center"><code style="flex:1;min-width:0;font-size:12px;background:#F7F9FC;border:1px solid #E4DED1;border-radius:6px;padding:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{copyText}}</code><button type="button" onClick="{{copyDetails}}" style="flex:none;font-family:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:6px;border:2px solid #003366;background:#FFFFFF;color:#003366;cursor:pointer">{{copyLabel}}</button></div>
+<div data-hs-mount style="min-height:420px"></div>
+</div>
+</sc-if>
+<sc-if value="{{mockForm}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-direction:column;gap:8px">
 <span style="font-weight:700;color:#003366">What kind of change?</span>
 <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{types}}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}">{{t.label}}</button></sc-for></div>
@@ -338,11 +346,14 @@ Fix this page
 <details style="font-size:13px;color:#515354"><summary style="cursor:pointer;font-weight:700">Sent automatically with your request</summary>
 <div style="padding-top:8px;display:flex;flex-direction:column;gap:3px;line-height:1.45"><span>Page: {{pageTitle}}</span><span>Address: {{pageUrl}}</span><span>Section: {{targetSection}}</span><span>Element: {{targetPath}}</span><span>Time: {{stamp}}</span></div>
 </details>
+</sc-if>
 </div>
+<sc-if value="{{mockForm}}" hint-placeholder-val="{{ true }}">
 <div style="border-top:1px solid #E4DED1;padding:14px 20px;display:flex;align-items:center;gap:12px">
 <button type="button" onClick="{{submit}}" disabled="{{cantSend}}" style="{{sendStyle}}">Send request</button>
 <span style="font-size:13px;color:#515354;flex:1">{{sendHint}}</span>
 </div>
+</sc-if>
 <sc-if value="{{volunteerForm}}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{toggleVolunteer}}" style="font-family:inherit;font-size:12px;color:#515354;background:none;border:0;padding:0 20px 14px;text-align:left;text-decoration:underline;cursor:pointer">Turn off volunteer mode in this browser</button>
 </sc-if>
@@ -424,9 +435,20 @@ class Component extends DCLogic {
       const saved = JSON.parse(window.localStorage.getItem('cpc-fix-who') || '{}');
       this.setState({ who: saved.who || '', email: saved.email || '' });
     } catch (e) {}
-    this.setState({ vol: vol });
+    let live = false; try { live = /(^|\.)cpcscouting\.org$|github\.io$/.test(window.location.hostname); } catch (e) {}
+    this.setState({ vol: vol, live: live });
     this.onKey = (e) => { if (e.altKey && e.shiftKey && (e.key === 'E' || e.key === 'e' || e.code === 'KeyE')) { e.preventDefault(); this.toggleVol(); } };
     try { document.addEventListener('keydown', this.onKey); } catch (e) {}
+  }
+  componentDidUpdate() { if (this.state && this.state.live && this.state.mode === 'form') setTimeout(() => this.mountHs(), 30); }
+  mountHs() {
+    try {
+      const m = document.querySelector('[data-hs-mount]'); if (!m || m.querySelector('.hs-form-frame')) return;
+      const d = document.createElement('div'); d.className = 'hs-form-frame';
+      d.setAttribute('data-region', 'na2'); d.setAttribute('data-form-id', '7470bf15-db88-4520-9ce9-c3f86b642ec3'); d.setAttribute('data-portal-id', '244230178');
+      m.appendChild(d);
+      const s = document.createElement('script'); s.src = 'https://js-na2.hsforms.net/forms/embed/244230178.js?t=' + Date.now(); s.defer = true; document.body.appendChild(s);
+    } catch (e) {}
   }
   componentWillUnmount() { this.stopPoint(); try { document.removeEventListener('keydown', this.onKey); } catch (e) {} }
   toggleVol() {
@@ -492,12 +514,17 @@ class Component extends DCLogic {
     const tgt = st.target || { label: 'The whole page', section: info.title, path: 'page' };
     const can = !!(type && (st.text || '').trim().length > 3);
     const saveWho = (patch) => { const nw = Object.assign({ who: st.who || '', email: st.email || '' }, patch); try { window.localStorage.setItem('cpc-fix-who', JSON.stringify(nw)); } catch (e) {} this.setState(patch); };
+    if (st.live && mode === 'form') setTimeout(() => this.mountHs(), 50);
     const stamp = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     return {
       showDemo: isDemo, showBar: !isDemo && mode !== 'form' && mode !== 'sent',
       showPill: !isDemo && !!st.vol && mode === 'idle', pointing: mode === 'point',
       drawer: mode === 'form' || mode === 'sent', formOpen: mode === 'form', sent: mode === 'sent',
       volunteerForm: !pub,
+      liveForm: !!st.live, mockForm: !st.live,
+      copyText: 'Page: ' + info.title + ' | Spot: ' + tgt.label + ' | Section: ' + tgt.section + ' | ' + info.url,
+      copyLabel: st.copied ? 'Copied' : 'Copy',
+      copyDetails: () => { const txt = 'Page: ' + info.title + '\nSpot: ' + tgt.label + '\nSection: ' + tgt.section + '\nAddress: ' + info.url; try { navigator.clipboard.writeText(txt); } catch (e) {} this.setState({ copied: true }); },
       drawerTitle: pub ? 'Report a problem' : 'Fix this page',
       volunteerLabel: st.vol ? 'Turn off volunteer mode' : 'Turn on volunteer mode',
       volunteerNote: st.vol ? 'On in this browser for 90 days. Open any page in Play to see the tab.' : 'Off. Families never see the tab.',
