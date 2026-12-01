@@ -360,7 +360,7 @@ Fix this page
 </div>
 </sc-for>
 </div>
-<p style="margin:16px 0 0;font-size:13px;color:#515354">Example dates from the 2026–2027 Cub Pack Program Guide. Adjust them to your school calendar, but keep the shape. Every month also runs the four-week rhythm: two den meetings, the pack meeting in week 3, and the parent and leader meeting in week 4.</p>
+<p style="margin:16px 0 0;font-size:13px;color:#515354">Based on the Cub Pack Program Guide. Set your dates around your school calendar, but keep the shape. Every month also runs the four-week rhythm: two den meetings, the pack meeting in week 3, and the parent and leader meeting in week 4.</p>
 </div>
 </template>
 <script src="dc-lite.js"></script>
@@ -562,16 +562,16 @@ DC.register("PackYear", function () {
 class Component extends DCLogic {
   renderVals() {
     const M = [
-      ['August', 'Back to the Pack', 'Back to the Pack · Aug 31', 'Recruiting night: welcome new families, den leaders standing with signs, and a full-year calendar for every family. Parent meeting Aug 16.', 'Leaders in place and trained. Calendar printed. Dues and budget shared with families. Fundraiser product and goal decided.'],
-      ['September', '', 'Character and Leadership · Sep 28', 'First pack meeting of the year. Keep it short and loud. Every den is working Bobcat.', 'Applications from recruiting night submitted within two weeks. New leaders registered and SYT-current. Fundraiser kickoff.'],
-      ['October', '', 'Outdoors · Oct 26', 'Sell the fall campout with a sign-up table at the door. Recognize the first Bobcats.', 'Fundraiser runs. Pinewood Derby chair recruited. Every den has an assistant den leader.'],
-      ['November', '', 'Citizenship · Nov 30', 'Flag ceremony done properly, a community guest, and the service project kickoff.', 'Fundraiser closes, money counted by two people. Derby kits ordered. Blue and Gold planning starts.'],
-      ['December', '', 'Family and Reverence · Dec 21', 'Family-heavy, 45 minutes. Collect the service project. Hand out derby kits and thank every adult by name.', 'Verify Safeguarding Youth Training for every adult. Book the Blue and Gold venue and chair.'],
-      ['January', 'Biggest night', 'Pinewood Derby · Jan 18', 'Build workshop early in the month, then race night. Every Scout announced by name.', 'Mid-year budget check. Council camp dates on the pack calendar. Second recruiting night.'],
-      ['February', 'Blue & Gold', 'Blue and Gold · Feb 15', 'Personal Safety theme, Scouting’s birthday, and the Arrow of Light crossover with the troop there.', 'Banquet logistics, RSVPs and food. Camp coordinator recruited. Push dens to finish required adventures.'],
-      ['March', '', 'Personal Fitness · Mar 22', 'Last required adventure done March 8: recognize it. Summer camp announced with a deposit deadline.', 'Chase advancement records. Camp registration and deposits. Start recruiting next year’s leaders.'],
-      ['April', 'Badges of rank', 'Pack choice · Apr 19', 'Regatta, space derby, bike rodeo, STEM, nature night or talent show. Badges of rank presented.', 'Order rank awards in the first week. Year-end review. Register day camp leaders.'],
-      ['May', 'Plan the year', 'Summer event · May 3', 'Hand off the year and celebrate every rank earned. Annual planning meeting May 17.', 'Annual program planning conference: calendar, budget, event chairs and next year’s recruiting list.'],
+      ['August', 'Back to the Pack', 'Back to the Pack', 'Recruiting night: welcome new families, den leaders standing with signs, and a full-year calendar for every family. Parent meeting a few weeks before.', 'Leaders in place and trained. Calendar printed. Dues and budget shared with families. Fundraiser product and goal decided.'],
+      ['September', '', 'Character and Leadership', 'First pack meeting of the year. Keep it short and loud. Every den is working Bobcat.', 'Applications from recruiting night submitted within two weeks. New leaders registered and SYT-current. Fundraiser kickoff.'],
+      ['October', '', 'Outdoors', 'Sell the fall campout with a sign-up table at the door. Recognize the first Bobcats.', 'Fundraiser runs. Pinewood Derby chair recruited. Every den has an assistant den leader.'],
+      ['November', '', 'Citizenship', 'Flag ceremony done properly, a community guest, and the service project kickoff.', 'Fundraiser closes, money counted by two people. Derby kits ordered. Blue and Gold planning starts.'],
+      ['December', '', 'Family and Reverence', 'Family-heavy, 45 minutes. Collect the service project. Hand out derby kits and thank every adult by name.', 'Verify Safeguarding Youth Training for every adult. Book the Blue and Gold venue and chair.'],
+      ['January', 'Biggest night', 'Pinewood Derby', 'Build workshop early in the month, then race night. Every Scout announced by name.', 'Mid-year budget check. Council camp dates on the pack calendar. Second recruiting night.'],
+      ['February', 'Blue & Gold', 'Blue and Gold', 'Personal Safety theme, Scouting’s birthday, and the Arrow of Light crossover with the troop there.', 'Banquet logistics, RSVPs and food. Camp coordinator recruited. Push dens to finish required adventures.'],
+      ['March', '', 'Personal Fitness', 'Last required adventure done early in the month: recognize it. Summer camp announced with a deposit deadline.', 'Chase advancement records. Camp registration and deposits. Start recruiting next year’s leaders.'],
+      ['April', 'Badges of rank', 'Pack choice', 'Regatta, space derby, bike rodeo, STEM, nature night or talent show. Badges of rank presented.', 'Order rank awards in the first week. Year-end review. Register day camp leaders.'],
+      ['May', 'Plan the year', 'Summer event', 'Hand off the year and celebrate every rank earned. Annual planning meeting later in the month.', 'Annual program planning conference: calendar, budget, event chairs and next year’s recruiting list.'],
       ['June–July', '', 'Day camp and resident camp', 'Get Scouts to camp. Camp attendance is the best predictor of who comes back.', 'Order handbooks and awards. Confirm fall meeting space. Take photos for Back to the Pack.']
     ];
     return { months: M.map((m) => ({ name: m[0], big: m[1], bar: m[1] ? '#ce1126' : '#003366', event: m[2], prog: m[3], biz: m[4] })) };
