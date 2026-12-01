@@ -107,7 +107,7 @@ Staging preview: not the live cpcscouting.org site. Some links, forms and dates 
 </div>
 <a data-mkt="1" href="MarketingEssentials.html" class="card topo" style="background-color:#243E2C;color:#FFFFFF;text-decoration:none;border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#D6CEBD">Grow your unit</span><span style="font-family:helvetica-neue-lt-pro-cond,'Helvetica Neue LT Std','Roboto Condensed',Arial,sans-serif;font-size:26px;font-weight:700;text-transform:uppercase;line-height:1.05">Marketing Essentials</span><span style="font-size:15px;line-height:1.5;color:#E8EDE9">Promo videos, open house themes, postcards, signs and free Canva templates to invite new families.</span><span style="font-weight:700;margin-top:2px">Get the tools →</span></a>
 </div>
-<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;flex:999 1 560px;min-width:0">
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column"><ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;">
 <sc-for list="{{items}}" as="it" hint-placeholder-count="10">
 <li style="background:#FFFFFF;border:1px solid #D6CEBD;border-radius:10px;padding:18px 20px;display:flex;gap:16px;align-items:flex-start;opacity:{{it.op}}">
 <button type="button" onClick="{{it.toggle}}" aria-pressed="{{it.pressed}}" aria-label="Mark essential {{it.n}} done" style="flex:none;width:32px;height:32px;margin-top:2px;border-radius:6px;border:2px solid #003366;background:{{it.boxBg}};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">
@@ -124,7 +124,15 @@ Staging preview: not the live cpcscouting.org site. Some links, forms and dates 
 </div>
 </li>
 </sc-for>
-</ol>
+</ol><div style="margin-top:24px;background:#F4F1EA;border:1px solid #D6CEBD;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px"><h2 style="font-size:28px;line-height:1.05;color:#003366">Your Upcoming Trainings &amp; Events</h2><a href="Events.html" style="font-weight:700;color:#ce1126">See the full council calendar →</a></div>
+<p style="margin:0;font-size:15px;color:#515354;line-height:1.55">Trainings and events for membership chairs. [Dated items will pull from the council calendar.]</p>
+<ul style="list-style:none;margin:0;padding:0;background:#FFFFFF;border-radius:10px;overflow:hidden">
+<sc-for list="{{events}}" as="ev" hint-placeholder-count="5">
+<li style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:16px 20px;border-bottom:1px solid #E9E9E4"><span style="font-weight:600;color:#003366">{{ev.name}}</span><span style="color:#515354">{{ev.date}}</span></li>
+</sc-for>
+</ul>
+</div></div>
 </section>
 <section style="background:#FFFFFF;border-top:1px solid #E9E9E4;border-bottom:1px solid #E9E9E4">
 <div style="max-width:1240px;margin:0 auto;padding:72px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start">
@@ -170,20 +178,7 @@ Staging preview: not the live cpcscouting.org site. Some links, forms and dates 
 <dc-import name="TroopRhythm" hint-size="100%,520px"></dc-import>
 </section>
 
-<section class="topo" style="background-color:#D6CEBD">
-<div style="max-width:1240px;margin:0 auto;padding:80px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:40px;align-items:start">
-<div style="display:flex;flex-direction:column;gap:12px">
-<h2 style="font-size:40px;line-height:1.05;color:#003366">Upcoming trainings and events</h2>
-<p style="margin:0;font-size:17px;line-height:1.55">Trainings and events for membership chairs. [Dated items will pull from the council calendar.]</p>
-<a href="#" style="font-weight:700;color:#ce1126">See the full council calendar →</a>
-</div>
-<ul style="list-style:none;margin:0;padding:0;background:#FFFFFF;border-radius:10px;overflow:hidden">
-<sc-for list="{{events}}" as="ev" hint-placeholder-count="5">
-<li style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:16px 20px;border-bottom:1px solid #E9E9E4"><span style="font-weight:600;color:#003366">{{ev.name}}</span><span style="color:#515354">{{ev.date}}</span></li>
-</sc-for>
-</ul>
-</div>
-</section>
+
 
 <section id="newsletter" style="max-width:1240px;margin:0 auto;padding:80px 24px">
 <div class="topo" style="background-color:#243E2C;color:#FFFFFF;border-radius:14px;padding:48px clamp(24px,5vw,56px);display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;align-items:center">
