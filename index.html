@@ -51,7 +51,7 @@ Staging preview: not the live cpcscouting.org site. Some links, forms and dates 
 <img src="assets/d621f170ee91a847941173eb0f615199.png" alt="Scouting America, Cascade Pacific Council" style="height:56px;width:auto;display:block">
 </a>
 <div style="display:flex;flex-wrap:wrap;gap:8px 26px;font-size:15px;font-weight:600">
-<a href="#paths" style="text-decoration:none;color:#FFFFFF">Programs</a>
+<div class="iam" data-nav="prog"><a class="iam-btn" href="#paths" aria-haspopup="true" style="color:#FFFFFF;cursor:pointer;text-decoration:none">Programs<span aria-hidden="true" class="iam-caret">▾</span></a><div class="iam-menu" role="menu"><div class="iam-list"><a role="menuitem" href="index.html#paths">All programs</a><a role="menuitem" href="CubScouts.html">Cub Scouts<span>Grades K–5</span></a><a role="menuitem" href="ScoutsBSA.html">Scouts BSA<span>Ages 11–17</span></a><a role="menuitem" href="SeaScouts.html">Sea Scouts<span>Ages 14–20</span></a><a role="menuitem" href="Venturing.html">Venturing<span>Ages 14–20</span></a><a role="menuitem" href="Exploring.html">Exploring<span>Ages 10–20</span></a></div></div></div>
 <div class="iam" data-nav="adv"><a class="iam-btn" href="Adventures.html" aria-haspopup="true" style="color:#FFFFFF;cursor:pointer;text-decoration:none">Adventures<span aria-hidden="true" class="iam-caret">▾</span></a><div class="iam-menu" role="menu"><div class="iam-list"><a role="menuitem" href="Adventures.html">All adventures</a><a role="menuitem" href="SummerCamp.html">Summer Camp</a><a role="menuitem" href="CampResources.html">Summer Camp Resources</a><a role="menuitem" href="FacilityRentals.html">Facility Rentals</a><a role="menuitem" href="HorseAdventures.html">Horse Adventures</a><a role="menuitem" href="WeekendCamping.html">Weekend Camping</a><a role="menuitem" href="WinterCamp.html">Winter Camping</a><a role="menuitem" href="SupportCamp.html">Support Camp</a></div></div></div>
 <div class="iam" data-nav="events"><a class="iam-btn" href="Events.html" aria-haspopup="true" style="color:#FFFFFF;cursor:pointer;text-decoration:none">Events<span aria-hidden="true" class="iam-caret">▾</span></a><div class="iam-menu" role="menu"><div class="iam-list"><a role="menuitem" href="Events.html">Event calendar</a><a role="menuitem" href="EventRegistration.html">How to Register for Events</a><a role="menuitem" href="EventPromotion.html">Submit &amp; Promote an Event</a></div></div></div>
 <div class="iam" data-nav="iam"><span class="iam-btn" tabindex="0" role="button" aria-haspopup="true" style="color:#FFFFFF;cursor:pointer;text-decoration:none">I Am A…<span aria-hidden="true" class="iam-caret">▾</span></span><div class="iam-menu" role="menu"><div class="iam-list"><a role="menuitem" href="NewCubScoutParent.html">New Cub Scout Parent<span>Kindergarten–5th grade</span></a><a role="menuitem" href="NewScoutsBSAParent.html">New Scouts BSA Parent<span>Ages 11–17</span></a><a role="menuitem" href="LifeScout.html">Life Scout<span>Your trail to Eagle</span></a><a role="menuitem" href="ForLeaders.html">Unit Leader<span>Every pack and troop role</span></a><a role="menuitem" href="DistrictLeaders.html">District Leader<span>District committee roles</span></a><a role="menuitem" href="ScoutingAlumnus.html">Scouting Alumnus<span>Once a Scout, always a Scout</span></a></div></div></div>
@@ -85,9 +85,9 @@ Staging preview: not the live cpcscouting.org site. Some links, forms and dates 
 <h2 style="font-size:48px;color:#003366">Choose your path</h2>
 <p style="margin:0;font-size:19px;color:#515354">Every program has one promise: your child comes out prepared. Pick by age or grade.</p>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px">
-<sc-for list="{{paths}}" as="p" hint-placeholder-count="4">
-<a href="#" style="display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #D6CEBD;border-radius:10px;overflow:hidden;text-decoration:none;color:#1F2933">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px">
+<sc-for list="{{paths}}" as="p" hint-placeholder-count="5">
+<a href="{{p.href}}" style="display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #D6CEBD;border-radius:10px;overflow:hidden;text-decoration:none;color:#1F2933">
 <img src="{{p.img}}" alt="{{p.photo}}" style="display:block;width:100%;height:200px;object-fit:cover;border-bottom:5px solid #ce1126">
 <div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px">
 <span style="font-size:13px;font-weight:700;color:#515354;text-transform:uppercase;letter-spacing:0.1em">{{p.ages}}</span>
@@ -357,10 +357,11 @@ class Component extends DCLogic {
       heroes: shots.map((alt, i) => ({ cls: 'hb' + (i + 1), op: i === idx ? 1 : 0, alt: alt })),
       dots: shots.map((s, i) => ({ style: 'width:' + (i === idx ? '32px' : '10px') + ';height:10px;border-radius:5px;background:' + (i === idx ? '#ce1126' : '#FFFFFF66') + ';transition:width .4s' })),
       paths: [
-        { name: 'Cub Scouts', ages: 'Grades K–5', img: 'assets/eff127bd35c7c3715d7782ef358cc7aa.webp', photo: 'Three Cub Scouts laughing together outdoors', promise: 'Prepared for adventure, teamwork and everything tomorrow brings.' },
-        { name: 'Scouts BSA', ages: 'Ages 11–17', img: 'assets/38b7ddbaa20b5c6e72c053b2272ca001.webp', photo: 'Scouts working together on a camporee challenge', promise: 'Prepared to lead, serve and take on real challenges.' },
-        { name: 'Venturing & Sea Scouts', ages: 'Ages 14–20', img: 'assets/1d625270733a60270f1cc052f1d307bd.webp', photo: 'A Sea Scout smiling at the helm of a boat', promise: 'Prepared for high adventure on land and water.' },
-        { name: 'Exploring', ages: 'Ages 10–20', img: 'assets/608a9d66a891f16ffc4b0bd98c1c2b75.webp', photo: 'An Explorer in welding gear smiling in a workshop', promise: 'Prepared for opportunity, career and success.' }
+        { name: 'Cub Scouts', href: 'CubScouts.dc.html', ages: 'Grades K–5', img: 'assets/eff127bd35c7c3715d7782ef358cc7aa.webp', photo: 'Three Cub Scouts laughing together outdoors', promise: 'Prepared for adventure, teamwork and everything tomorrow brings.' },
+        { name: 'Scouts BSA', href: 'ScoutsBSA.dc.html', ages: 'Ages 11–17', img: 'assets/38b7ddbaa20b5c6e72c053b2272ca001.webp', photo: 'Scouts working together on a camporee challenge', promise: 'Prepared to lead, serve and take on real challenges.' },
+        { name: 'Sea Scouts', href: 'SeaScouts.dc.html', ages: 'Ages 14–20', img: 'assets/1d625270733a60270f1cc052f1d307bd.webp', photo: 'A Sea Scout smiling at the helm of a boat', promise: 'Prepared for seafaring adventure and leadership on the water.' },
+        { name: 'Venturing', href: 'Venturing.dc.html', ages: 'Ages 14–20', img: 'assets/e8a49599a1b2d94ca9d7faad943ca072.jpg', photo: 'A Venturer paddling a red kayak on a lake', promise: 'Prepared for high adventure, chosen and led by youth.' },
+        { name: 'Exploring', href: 'Exploring.dc.html', ages: 'Ages 10–20', img: 'assets/608a9d66a891f16ffc4b0bd98c1c2b75.webp', photo: 'An Explorer in welding gear smiling in a workshop', promise: 'Prepared for opportunity, career and success.' }
       ],
       stories: [
         { headline: 'A Scout used first aid training to save a life', who: '[Scout name, age, unit]', len: '1:15' },
