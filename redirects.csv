@@ -1,0 +1,19 @@
+old_url,new_url,status,notes
+/preparedforlife,/join/,301,confirmed live address
+/prepared-for-life/,/join/,301,confirmed live address
+/grit,/join/,301,campaign address
+/summercamp,/adventures/summer-camp/,301,confirmed live address
+/adventures,/adventures/,keep,same
+/upcoming-events/calendar/,/events/,301,confirmed live address
+/cpc-alumni-association/,/role/scouting-alumnus/,301,child pages: map each to /role/scouting-alumnus/...
+/tools/programs-advancement/trail-to-eagle-scout/,/role/life-scout/,301,confirmed live address
+/tools/marketing/,/role/unit-leader/tools/marketing-essentials/,301,child pages: map each
+/members/districts/,/about/districts/,301,confirmed live address
+/members/districts/cascadia/,/about/districts/cascadia/,301,
+/members/districts/mid-columbia/,/about/districts/mid-columbia/,301,
+/members/districts/pacificshores/,/about/districts/pacific-shores/,301,
+/members/districts/pacific-trail/,/about/districts/pacific-trail/,301,
+/members/districts/rivers-edge/,/about/districts/rivers-edge/,301,
+/members/districts/santiam-river/,/about/districts/santiam-river/,301,
+/members/districts/spirit-lake/,/about/districts/spirit-lake/,301,
+/members/districts/timberline/,/about/districts/timberline/,301,

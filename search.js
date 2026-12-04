@@ -2,6 +2,7 @@
    Open with the magnifying glass in the nav, "/" or Ctrl/Cmd+K. */
 (function () {
   var IDX = null, loading = null, ov, input, list, lastQ = '';
+  var ROOT = (function () { var c = document.currentScript || document.querySelector('script[src$="search.js"]'); return c ? c.src.replace(/search\.js(\?.*)?$/, '') : './'; })();
   var NAVY = '#003366', RED = '#ce1126';
 
   // Scouting words people actually type -> words on our pages
@@ -24,8 +25,8 @@
     contact: ['contact'], phone: ['contact'], email: ['contact']
   };
   var QUICK = [
-    ['Get a FREE Adventure Kit', 'PreparedForLife.html'], ['Summer Camp', 'SummerCamp.html'], ['Find my district', 'Districts.html'],
-    ['Events calendar', 'Events.html'], ['Leader roles', 'ForLeaders.html'], ['Donate', 'ImpactForGenerations.html'], ['Contact us', 'Contact.html']
+    ['Get a FREE Adventure Kit', 'join/'], ['Summer Camp', 'adventures/summer-camp/'], ['Find my district', 'about/districts/'],
+    ['Events calendar', 'events/'], ['Leader roles', 'role/unit-leader/'], ['Donate', 'donate/'], ['Contact us', 'about/contact/']
   ];
   var ORDER = ['Programs', 'New families', 'Camps & adventures', 'Events', 'Pack roles', 'Troop roles', 'District roles', 'Districts', 'Leader tools', 'Eagle & alumni', 'About the council'];
 
@@ -34,7 +35,7 @@
 
   function load() {
     if (IDX) return Promise.resolve(IDX);
-    if (!loading) loading = fetch('search-index.json').then(function (r) { return r.json(); }).then(function (d) {
+    if (!loading) loading = fetch(ROOT + 'search-index.json').then(function (r) { return r.json(); }).then(function (d) {
       IDX = d.map(function (p) { p._t = norm(p.t); p._h = norm(p.h); p._k = norm(p.k); p._x = norm(p.x + ' ' + p.d); return p; });
       return IDX;
     });
@@ -98,18 +99,18 @@
   function render(q) {
     lastQ = q;
     if (!norm(q)) {
-      list.innerHTML = '<div class="cs-h">Popular</div><div class="cs-quick">' + QUICK.map(function (x) { return '<a href="' + x[1] + '">' + esc(x[0]) + '</a>'; }).join('') + '</div>' +
+      list.innerHTML = '<div class="cs-h">Popular</div><div class="cs-quick">' + QUICK.map(function (x) { return '<a href="' + ROOT + x[1] + '">' + esc(x[0]) + '</a>'; }).join('') + '</div>' +
         '<p class="cs-tip">Try “summer camp”, “AOL”, “popcorn”, “roundtable”, “Eagle” or “Pack treasurer”.</p>';
       return;
     }
     var r = search(q);
     if (!r.length) {
       logMiss(q);
-      list.innerHTML = '<div class="cs-empty"><strong>No pages match “' + esc(q) + '”.</strong><br>Try a shorter word, or <a href="Contact.html">contact the council</a> and we’ll point you in the right direction.</div>' +
-        '<div class="cs-h">Popular</div><div class="cs-quick">' + QUICK.map(function (x) { return '<a href="' + x[1] + '">' + esc(x[0]) + '</a>'; }).join('') + '</div>';
+      list.innerHTML = '<div class="cs-empty"><strong>No pages match “' + esc(q) + '”.</strong><br>Try a shorter word, or <a href="' + ROOT + 'about/contact/">contact the council</a> and we’ll point you in the right direction.</div>' +
+        '<div class="cs-h">Popular</div><div class="cs-quick">' + QUICK.map(function (x) { return '<a href="' + ROOT + x[1] + '">' + esc(x[0]) + '</a>'; }).join('') + '</div>';
       return;
     }
-    var top = r[0].p, best = '<div class="cs-h">Best match</div><a class="cs-r cs-best" href="' + top.u + '"><span class="cs-t">' + esc(top.t) + '</span><span class="cs-s">' + snippet(top, q) + '</span></a>';
+    var top = r[0].p, best = '<div class="cs-h">Best match</div><a class="cs-r cs-best" href="' + ROOT + top.u + '"><span class="cs-t">' + esc(top.t) + '</span><span class="cs-s">' + snippet(top, q) + '</span></a>';
     r = r.slice(1);
     var byCat = {}; r.forEach(function (o) { (byCat[o.p.c] = byCat[o.p.c] || []).push(o.p); });
     var cats = Object.keys(byCat).sort(function (a, b) {
@@ -118,7 +119,7 @@
     });
     list.innerHTML = best + cats.map(function (c) {
       return '<div class="cs-h">' + esc(c) + '</div>' + byCat[c].slice(0, 6).map(function (p) {
-        return '<a class="cs-r" href="' + p.u + '"><span class="cs-t">' + esc(p.t) + '</span><span class="cs-s">' + snippet(p, q) + '</span></a>';
+        return '<a class="cs-r" href="' + ROOT + p.u + '"><span class="cs-t">' + esc(p.t) + '</span><span class="cs-s">' + snippet(p, q) + '</span></a>';
       }).join('');
     }).join('');
   }
