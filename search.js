@@ -197,3 +197,6 @@
   var tries = 0, iv = setInterval(function () { if (addButton() || ++tries > 60) clearInterval(iv); }, 150);
   window.addEventListener('resize', function () { var b = document.querySelector('.cs-btn'); if (b && !b.classList.contains('cs-float') && b.offsetParent === null) { b.remove(); addButton(); } });
 })();
+
+// Welcome Sheet Builder: grow the embedded frame to fit the app (Dec 8, 2026)
+window.addEventListener('message',function(e){var h=e.data&&e.data.wsbHeight;if(!h)return;var f=document.querySelector('iframe[title="Welcome Sheet Builder"]');if(f&&e.source===f.contentWindow)f.style.height=Math.max(900,Math.ceil(h)+4)+'px';});

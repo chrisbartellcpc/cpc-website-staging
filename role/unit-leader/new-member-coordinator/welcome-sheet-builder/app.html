@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome Sheet Builder</title>
+<meta name="claude:search" content="A builder for a Cub Scout pack or Scouts BSA troop new member welcome sheet. Paste a BeAScout unit link to fill in the unit name, meeting details, contact and online application link, then type in leaders, dues and other links. A live letter-size preview shows the sheet with QR codes, and it downloads as a printable PDF. Work is saved in the browser so leaders can come back later.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, practical council tool — "easy" like the 10 Essentials checklists.
+   IDEA: a printed welcome handout on the clipboard at a pack meeting; form on the left, the paper on the right.
+   PICTURE: the live letter-size sheet itself, white paper with a blue header and red/white/blue stripe.
+   COLOUR and TYPE: council blue #003366, red #CE1126 buttons (no red shades), tan #D6CEBD; Roboto Condensed headlines, Montserrat body.
+   LAYOUT: blue band with BeAScout box, then two columns (form | sticky sheet), stacked under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0e8,#0e1824);--card:light-dark(#fff,#162333);--ink:light-dark(#1c2430,#e8edf3);--mute:light-dark(#515354,#a9b6c4);--line:light-dark(#d6cebd,#2c3d52);--blue:#003366;--red:#CE1126;--tan:#D6CEBD;--field:light-dark(#fff,#0f1b29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Roboto Condensed','Helvetica Neue',Arial,sans-serif;font-weight:700;line-height:1.1;margin:0}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+button,.btn{font:600 15px Montserrat,Arial,sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--blue);background:transparent;color:var(--ink);cursor:pointer}
+:root:not([data-theme=light]) button.ghost{border-color:light-dark(var(--blue),#9AB3D5)}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9AB3D5;outline-offset:2px}
+input,textarea,select{font:16px Montserrat,Arial,sans-serif;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);min-height:44px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--blue);border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff}
+.top h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+.top p{max-width:62ch;color:#dfe8f3;margin:10px 0 0}
+.stripe{height:8px;background:linear-gradient(#CE1126 0 33%,#fff 33% 66%,#003F87 66%)}
+.fetch{margin-top:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:16px;max-width:1240px}
+.fetch .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.fetch .row>div{flex:1 1 320px}
+.fetch label{color:#fff;margin-top:0}
+.fetch input{background:#fff;color:#1c2430;border-color:#fff}
+.seg{display:flex;flex:none;border:2px solid #fff;border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;color:#fff;min-width:96px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
+#msg{margin:10px 0 0;font-size:14px;color:#fff;min-height:1.4em}
+#msg.warn::before{content:"Check: ";font-weight:800}
+.fetch details{margin-top:10px;color:#dfe8f3;font-size:14px}
+.fetch summary{cursor:pointer;font-weight:600;min-height:32px}
+.fetch textarea{background:#fff;color:#1c2430;min-height:110px}
+</style>
+<header class="top band">
+  <h1>New Member Welcome Sheet Builder</h1>
+  <p>Give new families one page that introduces your leaders and walks them through joining. Paste your BeAScout link to fill in what we can, type the rest, then download a printable PDF. Your work saves on this device so you can come back to it.</p>
+  <div class="fetch">
+    <div class="row">
+      <div><label for="url">Your unit's BeAScout link</label>
+        <input id="url" inputmode="url" placeholder="https://beascout.scouting.org/units/…" autocomplete="off"></div>
+      <button class="primary" id="go">Fill from BeAScout</button>
+      <div class="seg" role="group" aria-label="Unit type"><button id="tPack" aria-pressed="true">Pack</button><button id="tTroop" aria-pressed="false">Troop</button></div>
+    </div>
+    <p id="msg" role="status"></p>
+    <details id="pasteBox"><summary>Or paste your listing's text</summary>
+      <p>Open your BeAScout page, press Ctrl+A (⌘A on a Mac), copy, and paste it here.</p>
+      <textarea id="paste" aria-label="Pasted BeAScout page text"></textarea>
+      <p><button class="ghost" id="readPaste" style="color:#fff;border-color:#fff">Read pasted text</button></p>
+    </details>
+  </div>
+</header>
+<div class="stripe"></div>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;max-width:1400px;margin:0 auto;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 18px 20px;margin-bottom:18px}
+.card h2{font-size:24px;color:light-dark(var(--blue),#fff)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.roster .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;margin-top:8px}
+.roster .r button{padding:0;border-color:var(--line);font-size:20px;line-height:1}
+.step{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0}
+.step:first-of-type{border-top:0}
+.step input[type=checkbox]{width:22px;height:22px;min-height:0;margin-top:2px;flex:none;accent-color:var(--blue)}
+.step .b{flex:1}
+.step strong{display:block;font-size:15px}
+.step.off .b>*:not(strong){display:none}
+.step.off strong{color:var(--mute);font-weight:400}
+</style>
+<main class="band wrap">
+<section aria-label="Fill in your sheet">
+  <div class="card">
+    <h2>Your unit</h2>
+    <div class="two">
+      <div><label for="num">Unit number</label><input id="num" data-k="num" inputmode="numeric"></div>
+      <div><label for="charter">Chartered organization</label><input id="charter" data-k="charter"></div>
+    </div>
+    <label for="intro">Welcome paragraph</label><textarea id="intro" data-k="intro" rows="4"></textarea>
+    <p class="hint">Written for you from the unit type. Edit it freely.</p>
+    <div class="two">
+      <div><label for="meet">We meet</label><input id="meet" data-k="meet" placeholder="Every other Monday, 6:30–7:30 PM"></div>
+      <div><label for="place">Where</label><input id="place" data-k="place" placeholder="Name, address"></div>
+    </div>
+  </div>
+
+  <div class="card roster">
+    <h2>Registered volunteers</h2>
+    <p class="hint">BeAScout lists only one contact, so add your leaders here. Blank names print as a line to write in.</p>
+    <div id="roster"></div>
+    <p><button class="ghost" id="addRole">+ Add a position</button></p>
+  </div>
+
+  <div class="card" id="densCard">
+    <h2>Den leaders</h2>
+    <div class="two" id="dens"></div>
+  </div>
+
+  <div class="card">
+    <h2>Steps to join</h2>
+    <p class="hint">Untick any step your unit doesn't use. Links get a QR code on the sheet.</p>
+    <div id="steps"></div>
+  </div>
+
+  <div class="card">
+    <h2>Questions go to</h2>
+    <div class="two">
+      <div><label for="cName">Name</label><input id="cName" data-k="cName"></div>
+      <div><label for="cEmail">Email</label><input id="cEmail" data-k="cEmail" type="email"></div>
+      <div><label for="cPhone">Phone</label><input id="cPhone" data-k="cPhone" type="tel"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.side{position:sticky;top:16px}
+@media(max-width:900px){.side{position:static}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.tools .saved{font-size:13px;color:var(--mute);margin-left:auto}
+.paperwrap{max-height:calc(100vh - 120px);overflow:auto;border-radius:4px;box-shadow:0 1px 0 var(--line),0 14px 30px rgba(0,30,60,.18)}
+@media(max-width:900px){.paperwrap{max-height:none}}
+/* the sheet: always paper */
+.sheet{background:#fff;color:#1c2430;font:12.5px/1.45 Montserrat,Arial,sans-serif;color-scheme:light}
+.sheet.cap{width:816px}
+.sh-top{background:#003366;color:#fff;padding:20px 28px 16px}
+.sh-top h2{font-size:32px;color:#fff}
+.sh-top p{margin:6px 0 0;color:#e6edf6}
+.sh-stripe{height:6px;background:linear-gradient(#CE1126 0 33%,#fff 33% 66%,#003F87 66%)}
+.sh-body{padding:16px 28px 22px}
+.sheet h3{font-size:17px;color:#003366;margin:14px 0 6px}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet td,.sheet th{border:1px solid #D6CEBD;padding:5px 7px;text-align:left;vertical-align:top}
+.sheet th{background:#efeae0;font-weight:600}
+.sheet ol{margin:0;padding-left:22px}
+.sheet li{margin:4px 0}
+.sheet a{color:#003F87;overflow-wrap:anywhere}
+.sheet .ph{background:#fff2a8;color:#6b5a00;padding:0 3px;border-radius:2px}
+.sheet.cap .ph{background:none;color:transparent;border-bottom:1px solid #858787;display:inline-block;min-width:110px}
+.sheet .meet{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:12.5px}
+.qrs{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
+.qrs figure{margin:0;width:118px;text-align:center;font-size:11px;font-weight:600}
+.qrs img{width:104px;height:104px;image-rendering:pixelated}
+.sh-foot{display:flex;justify-content:space-between;gap:12px;border-top:2px solid #003366;margin-top:14px;padding-top:8px;font-size:12px}
+.sh-foot b{font-family:'Roboto Condensed',Arial,sans-serif;color:#003366}
+</style>
+<aside class="side" aria-label="Preview">
+  <div class="tools">
+    <button class="primary" id="pdf">Download PDF</button>
+    <button class="ghost" id="exp">Save a copy (.json)</button>
+    <label class="btn ghost" for="imp" style="margin:0;display:inline-flex;align-items:center;font-size:15px">Load a copy<input id="imp" type="file" accept=".json,application/json" hidden></label>
+    <button class="ghost" id="reset">Start over</button>
+    <span class="saved" id="saved"></span>
+  </div>
+  <div id="confirm" hidden class="card" style="border-color:var(--red)"><p style="margin:0 0 10px">Clear everything on this device and start a new sheet?</p><button class="primary" id="yesReset">Yes, start over</button> <button class="ghost" id="noReset">Keep my sheet</button></div>
+  <div class="paperwrap"><div class="sheet" id="sheet"></div></div>
+  <p class="hint">Yellow fields are still empty. In the PDF they print as blank lines to write on.</p>
+</aside>
+</main>
+
+<style>
+.dev{max-width:1240px;margin:0 auto;font-size:14px;color:var(--mute)}
+.dev summary{cursor:pointer;font-weight:600;min-height:32px}
+.dev pre{background:var(--card);border:1px solid var(--line);padding:12px;border-radius:6px;font-size:13px}
+</style>
+<section class="band dev" style="padding-top:0">
+<details><summary>For the web team: connecting live BeAScout lookups</summary>
+<p>A page can't read beascout.scouting.org directly from another site, so the live version needs a small helper on cpcscouting.org that fetches the unit page and returns JSON. Set <code>window.CPC_BEASCOUT_ENDPOINT</code> to its address; the builder calls it with <code>?unitId=…</code> and expects:</p>
+<pre>{ "type":"pack|troop", "number":"100", "charter":"…", "meet":"…", "place":"…",
+  "contactName":"…", "email":"…", "phone":"…", "joinFee":"$130", "unitDues":"$10",
+  "council":"Cascade Pacific Council", "notes":["…"] }</pre>
+<p>Without the helper, the builder still makes the online application link from the unit ID in the URL, reads pasted listing text, and fills in the sample unit below.</p>
+</details>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const KEY='cpcWelcome.v1', $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https:\/\/\S+$/i.test(String(u||'').trim());
+const SHOPS={'cascade pacific':'9700 SW Nimbus Ave, Beaverton, OR 97008'};
+// Sample: what the live helper would return for the example link (public listing, read Dec 7, 2026)
+const SAMPLE={'865dd8b1-5858-4b24-bd7c-bca12b66ac85':{type:'pack',number:'100',charter:'Fremont United Methodist Church',meet:'Every other Monday, 6:30–7:30 PM',place:'Fremont United Methodist Church, Fellowship Hall (enter by the ramp), 2620 NE Fremont St, Portland, OR 97212',contactName:'Brad Bossard',email:'bradleybossard@gmail.com',phone:'(415) 578-5437',joinFee:'$130',unitDues:'$10',council:'Cascade Pacific Council',notes:['The listing says "every other Monday" but its description says 1st and 3rd Mondays.']}};
+const ROLES={pack:['Chartered Org. Rep.','Committee Chair','Cubmaster','Treasurer','Assistant Cubmaster','New Member Coordinator','Advancement Chair','Fundraising Chair','Activities Chair','Secretary'],
+ troop:['Chartered Org. Rep.','Committee Chair','Scoutmaster','Assistant Scoutmaster','Treasurer','Advancement Chair','New Member Coordinator','Outdoor Activities Chair','Secretary','Senior Patrol Leader (youth)']};
+const DENS=[['lion','Lion (K)'],['tiger','Tiger (1st)'],['wolf','Wolf (2nd)'],['bear','Bear (3rd)'],['webelos','Webelos (4th)'],['aol','AOL (5th)']];
+const intro=t=>t==='pack'
+ ?'Our Pack is open to boys and girls in kindergarten through 5th grade and offers fun, year-round activities. We teach the values of Scouting with a focus on adventure, youth development, family fun, and service to our communities. Check out our schedule of events to see the activities planned for this year!'
+ :'Our Troop is open to youth ages 11–17 (or who have finished 5th grade or earned the Arrow of Light). Scouts plan and lead their own adventures — camping, hiking, service and leadership — guided by trained adult volunteers. Check out our calendar to see what is coming up this year!';
+// Steps: [id, title, fields [key,label,placeholder,type]]
+const STEPS=[
+ ['app','Complete a Scouting America membership application',[['appLink','Online application link','Filled in from your BeAScout link','url'],['joinFee','Membership fee','$130 per youth']]],
+ ['fin','Point families to Financial Assistance',[]],
+ ['dues','Pay unit dues',[['dues','Amount','$10'],['duesLink','Payment link','https://…','url']]],
+ ['shirt','Hand out a unit T-shirt or item',[['shirtItem','Item','Pack orange T-shirt'],['shirtWho','See','Member Coordinator']]],
+ ['neck','Hand out a neckerchief & slide',[['neckWho','See','Advancement Chair']]],
+ ['survey','Family Talent Survey',[['surveyLink','Survey link','https://forms.gle/…','url']]],
+ ['uniform','Buy a field uniform',[['shop','Scout Shop address','9700 SW Nimbus Ave, Beaverton, OR 97008'],['bankNote','Uniform bank note','Our unit also has a small collection.']]],
+ ['scoutbook','Use Scoutbook to track advancement',[]],
+ ['cal','Subscribe to the unit calendar',[['calLink','Calendar link','https://…','url']]],
+ ['list','Join the email list',[['listEmail','Email to write to','cubmaster@…']]],
+ ['engaged','Required: be an engaged, active parent',[]],
+ ['vol','Recommended: volunteer',[]],
+ ['extra','Your own step',[['extraText','Step text','e.g., Bring a filled water bottle to every meeting']]]];
+const fresh=t=>({type:t,num:'',charter:'',intro:intro(t),introEdited:false,meet:'',place:'',url:'',unitId:'',
+ roster:ROLES[t].map(r=>({role:r,name:''})),dens:{},off:{extra:true,neck:t==='troop',shirt:false},
+ appLink:'',joinFee:'',dues:'',duesLink:'',shirtItem:t==='pack'?'unit T-shirt':'troop T-shirt',shirtWho:'New Member Coordinator',neckWho:'Advancement Chair',surveyLink:'',
+ shop:'',bankNote:'',calLink:'',listEmail:'',extraText:'',cName:'',cEmail:'',cPhone:'',from:{}});
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.type) S=fresh('pack');
+let timer;
+const save=()=>{clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('#saved').textContent='Saved on this device'}catch(e){$('#saved').textContent='Not saved (browser storage is off)'}},300)};
+const msg=(t,warn)=>{const m=$('#msg');m.textContent=t;m.className=warn?'warn':''};
+
+/* ---------- form ---------- */
+function fieldHTML([k,l,p,t]){return `<label for="f-${k}">${esc(l)}${S.from[k]?'<span class="tag">from BeAScout</span>':''}</label><input id="f-${k}" data-k="${k}" ${t==='url'?'inputmode="url"':''} placeholder="${esc(p)}" value="${esc(S[k])}">`}
+function buildForm(){
+ for(const el of document.querySelectorAll('[data-k]:not([id^=f-])')){el.value=S[el.dataset.k]??''}
+ for(const k of ['num','charter','meet','place','cName','cEmail','cPhone']){const lab=document.querySelector(`label[for=${k}]`);lab.querySelector('.tag')?.remove();if(S.from[k])lab.insertAdjacentHTML('beforeend','<span class="tag">from BeAScout</span>')}
+ $('#url').value=S.url||'';
+ $('#tPack').setAttribute('aria-pressed',S.type==='pack');$('#tTroop').setAttribute('aria-pressed',S.type==='troop');
+ $('#roster').innerHTML=S.roster.map((r,i)=>`<div class="r"><input aria-label="Position" data-ri="${i}" data-rf="role" value="${esc(r.role)}"><input aria-label="Name for ${esc(r.role)}" placeholder="Name" data-ri="${i}" data-rf="name" value="${esc(r.name)}"><button class="ghost" data-del="${i}" aria-label="Remove ${esc(r.role)}">×</button></div>`).join('');
+ $('#densCard').hidden=S.type!=='pack';
+ $('#dens').innerHTML=DENS.map(([k,l])=>`<div><label for="d-${k}">${l}</label><input id="d-${k}" data-den="${k}" placeholder="Name" value="${esc(S.dens[k])}"></div>`).join('');
+ $('#steps').innerHTML=STEPS.map(([id,t,fs])=>{const on=!S.off[id];const title=id==='engaged'&&S.type==='troop'?'Required: be an engaged, supportive parent':t;
+  return `<div class="step ${on?'':'off'}"><input type="checkbox" id="s-${id}" data-step="${id}" ${on?'checked':''}><div class="b"><strong><label for="s-${id}" style="margin:0;font-size:15px">${esc(title)}</label></strong>${fs.map(fieldHTML).join('')}</div></div>`}).join('');
+}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.k){S[d.k]=t.value;if(d.k==='intro')S.introEdited=true;delete S.from[d.k]}
+ else if(d.rf){S.roster[+d.ri][d.rf]=t.value}
+ else if(d.den){S.dens[d.den]=t.value}
+ else return; render();save()});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.step){S.off[d.step]=!e.target.checked;e.target.closest('.step').classList.toggle('off',!e.target.checked);render();save()}});
+document.addEventListener('click',e=>{const d=e.target.dataset;if(d.del!==undefined){S.roster.splice(+d.del,1);buildForm();render();save()}});
+$('#addRole').onclick=()=>{S.roster.push({role:'',name:''});buildForm();render();save();const ins=document.querySelectorAll('#roster [data-rf=role]');ins[ins.length-1]?.focus()};
+function setType(t){if(S.type===t)return;S.type=t;
+ const named=S.roster.filter(r=>r.name.trim());const keep=new Set(named.map(r=>r.role));
+ S.roster=[...named,...ROLES[t].filter(r=>!keep.has(r)).map(r=>({role:r,name:''}))];
+ if(!S.introEdited)S.intro=intro(t);S.off.neck=t==='troop';buildForm();render();save()}
+$('#tPack').onclick=()=>setType('pack');$('#tTroop').onclick=()=>setType('troop');
+
+/* ---------- BeAScout ---------- */
+function apply(d){
+ const put=(k,v)=>{if(v){S[k]=v;S.from[k]=true}};
+ if(d.type&&d.type!==S.type)setType(d.type);
+ put('num',String(d.number||'').replace(/^0+(?=\d)/,''));put('charter',d.charter);put('meet',d.meet);put('place',d.place);
+ put('cName',d.contactName);put('cEmail',d.email);put('cPhone',d.phone);put('joinFee',d.joinFee&&d.joinFee+' per youth');put('dues',d.unitDues);
+ if(d.email&&!S.listEmail)put('listEmail',d.email);
+ const c=String(d.council||'').toLowerCase();for(const n in SHOPS)if(c.includes(n))put('shop',SHOPS[n]);
+ buildForm();render();save();
+ if(d.notes&&d.notes.length)msg('Filled in from BeAScout. '+d.notes.join(' '),true);
+}
+$('#go').onclick=async()=>{
+ const u=$('#url').value.trim();S.url=u;const m=u.match(/units\/([0-9a-f-]{36})/i)||u.match(/unitId=([0-9a-f-]{36})/i);
+ if(!m){msg('That doesn’t look like a BeAScout unit link. It should contain /units/ followed by a long ID.',true);return}
+ const id=m[1].toLowerCase();S.unitId=id;S.appLink='https://beascout.scouting.org/registration?unitId='+id;S.from.appLink=true;
+ let d=null;const ep=window.CPC_BEASCOUT_ENDPOINT;
+ if(ep){try{const r=await fetch(ep+'?unitId='+encodeURIComponent(id));if(r.ok)d=await r.json()}catch(e){}}
+ if(!d&&SAMPLE[id])d=SAMPLE[id];
+ if(d){msg('Filled in from BeAScout.');apply(d)}
+ else{buildForm();render();save();msg('Added your online application link. To fill in the rest, paste your listing’s text below.');$('#pasteBox').open=true}
+};
+$('#readPaste').onclick=()=>{
+ const x=$('#paste').value;if(!x.trim()){msg('Paste your BeAScout page text first.',true);return}
+ const d={notes:[]};
+ const u=x.match(/\b(Pack|Troop)\s*0*(\d{1,4})\b\s*([^\n]{0,80})/i);
+ if(u){d.type=u[1].toLowerCase();d.number=u[2];const rest=u[3].replace(/^[\s\-–—,]+/,'').trim();if(rest&&!/^\d/.test(rest))d.charter=rest}
+ const em=(x.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g)||[]).find(e=>!/scouting\.org$/i.test(e));if(em)d.email=em;
+ const ph=(x.match(/\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}/g)||[]).find(p=>!/226[\s.-]?3423/.test(p));if(ph)d.phone=ph;
+ const ad=(x.match(/\d{2,6}\s+[^\n]{3,60}?,?\s+[A-Za-z .]+,?\s+[A-Z]{2}\s+\d{5}/g)||[]).find(a=>!/Nimbus/i.test(a));if(ad)d.place=ad.replace(/\s+/g,' ');
+ const mt=x.match(/((every other|every|first|second|third|fourth|1st|2nd|3rd|4th)[^\n]{0,30}?)?\b(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?\b[^\n]{0,40}?\d{1,2}(:\d{2})?\s*(am|pm)([^\n]{0,15}?\d{1,2}(:\d{2})?\s*(am|pm))?/i);if(mt)d.meet=mt[0].trim();
+ const fees=x.match(/\$\s?\d+(\.\d\d)?/g)||[];if(fees[0])d.joinFee=fees[0].replace(/\s/g,'');if(fees[1])d.unitDues=fees[1].replace(/\s/g,'');
+ const cm=x.match(/Contact[:\s]+([A-Z][a-z]+(?:\s[A-Z][a-z'-]+){1,2})/);if(cm)d.contactName=cm[1];
+ if(/cascade pacific/i.test(x))d.council='Cascade Pacific Council';
+ const got=['number','charter','meet','place','email','phone','joinFee'].filter(k=>d[k]).length;
+ d.notes=[got?`Read ${got} details from the pasted text — check each one, since listings are often out of date.`:'Couldn’t find unit details in that text. Fill in the fields below instead.'];
+ apply(d);
+};
+
+/* ---------- sheet ---------- */
+const ph=(v,l)=>v&&String(v).trim()?esc(v):`<span class="ph">${esc(l)}</span>`;
+const link=(u,l)=>okUrl(u)?`<a href="${esc(u.trim())}">${esc(l||u.trim().replace(/^https:\/\//,''))}</a>`:`<span class="ph">${esc(l||'link')}</span>`;
+const qrCache={};
+function qr(u){if(!okUrl(u)||typeof qrcode==='undefined')return '';u=u.trim();if(!qrCache[u]){try{const q=qrcode(0,'M');q.addData(u);q.make();qrCache[u]=q.createDataURL(4,0)}catch(e){return ''}}return qrCache[u]}
+function render(){
+ const P=S.type==='pack',U=(P?'Pack':'Troop')+(S.num?' '+S.num:''),on=id=>!S.off[id],li=[];
+ if(on('app'))li.push(`Complete a ${link(S.appLink,'Scouting America membership application')}${S.joinFee?' ('+esc(S.joinFee)+')':''}${qr(S.appLink)?' (QR below)':''}.`);
+ if(on('fin'))li.push(`Need help with fees? See ${link('https://cpcscouting.org/tools/financial-assistance/','Financial Assistance')} (cpcscouting.org/tools/financial-assistance).`);
+ if(on('dues'))li.push(`Pay the ${esc(U)} new member dues${S.dues?': '+esc(S.dues):''}${okUrl(S.duesLink)?' — '+link(S.duesLink,'pay online')+' (QR below)':''}.`);
+ if(on('shirt'))li.push(`Receive a ${ph(S.shirtItem,'item')} (see ${ph(S.shirtWho,'who')}).`);
+ if(on('neck'))li.push(`Receive a neckerchief &amp; slide (see ${ph(S.neckWho,'who')}).`);
+ if(on('survey'))li.push(`Complete the ${link(S.surveyLink,'Family Talent Survey')}${qr(S.surveyLink)?' (QR below)':''}.`);
+ if(on('uniform')){const tbl=P?`<table><tr><th>Lion</th><th>Tiger / Wolf / Bear</th><th>Webelos / AOL</th></tr><tr><td>Lion T-shirt</td><td>Blue Cub Scout shirt</td><td>Tan Scout shirt</td></tr><tr><td></td><td>Blue Cub Scout pants (optional)</td><td>Green Scout pants</td></tr><tr><td></td><td>Cub Scout belt (optional)</td><td>Scout belt</td></tr><tr><td colspan="3">Council strip and ${esc(S.num||'unit')} numerals for the shirt · Rank hat and handbook (recommended)</td></tr></table>`
+  :`<table><tr><th>Field uniform</th><th>Also needed</th></tr><tr><td>Tan Scout shirt, green Scout pants or shorts, Scout belt, socks</td><td>Council strip, ${esc(S.num||'unit')} numerals, troop neckerchief if used, Scouts BSA Handbook</td></tr></table>`;
+  li.push(`Purchase a field uniform. We recommend visiting the Scout Shop in person: ${ph(S.shop,'Scout Shop address')}.<div style="margin:6px 0">${tbl}</div>Uniform Bank: ${link('https://cpcscouting.org/tools/uniform-bank/','cpcscouting.org/tools/uniform-bank')}${S.bankNote?' — '+esc(S.bankNote):''}`)}
+ if(on('scoutbook'))li.push(`Use Scoutbook to track advancement: ${link('https://advancements.scouting.org/','advancements.scouting.org')}.`);
+ if(on('cal'))li.push(`Subscribe to the ${esc(U)} calendar: ${link(S.calLink,'calendar link')}.`);
+ if(on('list'))li.push(`Join the email list by emailing ${ph(S.listEmail,'email')}.`);
+ if(on('engaged'))li.push(P?'<b>Required:</b> Be an engaged and active parent during den meetings.':'<b>Required:</b> Support your Scout — help with rides, camping gear and the Scout’s own goals.');
+ if(on('vol'))li.push('<b>Recommended:</b> Volunteer to lead an activity or event, and/or become a registered leader.');
+ if(on('extra'))li.push(ph(S.extraText,'your step'));
+ const qrs=[[on('app')&&S.appLink,'Membership application'],[on('dues')&&S.duesLink,U+' dues'],[on('survey')&&S.surveyLink,'Family Talent Survey'],[on('cal')&&S.calLink,'Calendar']].filter(([u])=>qr(u));
+ const half=Math.ceil(S.roster.length/3)||1,cols=[0,1,2].map(c=>S.roster.slice(c*half,c*half+half));
+ const rows=Array.from({length:half},(_,i)=>`<tr>${cols.map(c=>c[i]?`<td>${ph(c[i].role,'Position')} – ${ph(c[i].name,'Name')}</td>`:'<td></td>').join('')}</tr>`).join('');
+ $('#sheet').innerHTML=`<div class="sh-top"><h2>Welcome to ${esc(U)}</h2><p>${esc(S.intro)}</p>
+ <div class="meet"><span><b>We meet:</b> ${ph(S.meet,'day and time')}</span><span><b>Where:</b> ${ph(S.place,'meeting place')}</span>${S.charter?`<span><b>Chartered by:</b> ${esc(S.charter)}</span>`:''}</div></div><div class="sh-stripe"></div>
+ <div class="sh-body"><h3>Registered ${P?'Pack':'Troop'} volunteers with positions</h3><table>${rows}</table>
+ ${P?`<h3>Den leaders</h3><table><tr>${DENS.map(([,l])=>`<th>${l}</th>`).join('')}</tr><tr>${DENS.map(([k])=>`<td>${ph(S.dens[k],'Name')}</td>`).join('')}</tr></table>`:''}
+ <h3>Once you are ready to join ${esc(U)}</h3><ol>${li.map(x=>`<li>${x}</li>`).join('')}</ol>
+ ${qrs.length?`<h3>Important links</h3><div class="qrs">${qrs.map(([u,l])=>`<figure><img alt="QR code for ${esc(l)}" src="${qr(u)}"><figcaption>${esc(l)}</figcaption></figure>`).join('')}</div>`:''}
+ <div class="sh-foot"><span><b>Questions?</b> ${ph(S.cName,'contact name')} · ${ph(S.cEmail,'email')}${S.cPhone?' · '+esc(S.cPhone):''}</span><b>Prepared. For Life.</b></div></div>`;
+}
+
+/* ---------- files ---------- */
+let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
+async function give(name,data){
+ if(!dl){try{const blob=data instanceof Blob?data:new Blob([data],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){msg('Couldn’t save the file here. Try a different browser.',true)}return}
+ try{await dl.save({filename:name,data})}catch(e){if(e&&e.code!=='declined')msg('Couldn’t save the file here ('+(e.code||'error')+').',true)}}
+$('#pdf').onclick=async()=>{
+ if(!window.html2canvas||!window.jspdf){msg('The PDF tools are still loading. Try again in a moment.',true);return}
+ const b=$('#pdf');b.textContent='Making PDF…';b.disabled=true;const sh=$('#sheet');sh.classList.add('cap');
+ try{const c=await html2canvas(sh,{scale:2,backgroundColor:'#fff',useCORS:true});
+  const doc=new jspdf.jsPDF({unit:'pt',format:'letter'}),W=612,H=792,m=18,iw=W-2*m,pagePx=Math.floor((H-2*m)*c.width/iw);
+  for(let y=0,p=0;y<c.height;y+=pagePx,p++){const h=Math.min(pagePx,c.height-y),pc=document.createElement('canvas');pc.width=c.width;pc.height=h;pc.getContext('2d').drawImage(c,0,y,c.width,h,0,0,c.width,h);
+   if(p)doc.addPage();doc.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',m,m,iw,h*iw/c.width)}
+  await give(`Welcome Sheet ${(S.type==='pack'?'Pack':'Troop')} ${S.num||''}`.trim()+'.pdf',doc.output('blob'))}
+ catch(e){msg('Couldn’t make the PDF. Try again.',true)}
+ finally{sh.classList.remove('cap');b.textContent='Download PDF';b.disabled=false}};
+$('#exp').onclick=()=>give(`welcome-sheet-${S.type}-${S.num||'unit'}.json`,JSON.stringify(S,null,1));
+$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.type||!Array.isArray(d.roster))throw 0;S={...fresh(d.type),...d};buildForm();render();save();msg('Loaded your saved copy.')}catch(err){msg('That file isn’t a saved welcome sheet.',true)}e.target.value=''};
+$('#reset').onclick=()=>{$('#confirm').hidden=false};$('#noReset').onclick=()=>{$('#confirm').hidden=true};
+$('#yesReset').onclick=()=>{S=fresh(S.type);try{localStorage.removeItem(KEY)}catch(e){}$('#confirm').hidden=true;$('#paste').value='';msg('');buildForm();render();$('#saved').textContent=''};
+
+buildForm();render();
+window.addEventListener('load',render);
+// When embedded on the council site, tell the page how tall to make the frame (Dec 8, 2026)
+if(window.parent!==window&&window.ResizeObserver){const tell=()=>window.parent.postMessage({wsbHeight:document.documentElement.scrollHeight},'*');new ResizeObserver(tell).observe(document.body);tell()} // redraw QR codes once the library is in
+}
+</script>
+</body>
+</html>
